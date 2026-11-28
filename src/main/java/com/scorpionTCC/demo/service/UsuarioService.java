@@ -25,26 +25,6 @@ public class UsuarioService {
     @Autowired
     PrestadorRepository prestadorRepository;
 
-    /* TODO Ver se a gente mantém esse método na parte do usuário
-    public Usuario save(Usuario usuario){
-        Usuario u = usuarioRepository.save(usuario);
-        boolean tipoUsuario = u.getTipo();
-        if(tipoUsuario == true) // True é contratante
-        {
-            Contratante c = new Contratante();
-            c.setId(u.getId());
-            contratanteRepository.save(c);
-        }
-        else
-        {
-            PrestadorServico p = new PrestadorServico();
-            p.setId(u.getId());
-            prestadorRepository.save(p);
-        }
-        return u;
-    }
-     */
-
     public LoginResponse logIn(Map<String, Object> campos)
     {
         String nomeUsuario = campos.getOrDefault("nomeUsuario", "").toString();
@@ -58,9 +38,9 @@ public class UsuarioService {
         if(u.isPresent()) {
             usuario = u.get();
             if (usuario.getSenha().equals(senha))
-                return new LoginResponse("Senha correta!", usuario);
+                return new LoginResponse("Senha correta", usuario);
             else
-                return new LoginResponse("Senha incorreta!", null);
+                return new LoginResponse("Senha incorreta", null);
         }
         else
             return  new LoginResponse("Usuário não encontrado!", null);

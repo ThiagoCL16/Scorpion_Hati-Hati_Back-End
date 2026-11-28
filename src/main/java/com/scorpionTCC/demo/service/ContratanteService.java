@@ -68,24 +68,4 @@ public class ContratanteService {
         return contratante;
     }
 
-    public LoginResponse logIn(Map<String, Object> campos)
-    {
-        String nomeUsuario = campos.getOrDefault("nomeUsuario", "").toString();
-        String senha = campos.getOrDefault("senha", "").toString();
-        Usuario usuario = null;
-
-        if(nomeUsuario.isEmpty() || senha.isEmpty())
-            return new LoginResponse("Campo vazio", null);
-
-        Optional<Usuario> u = usuarioRepository.findByNomeUsuario(nomeUsuario);
-        if(u.isPresent()) {
-            usuario = u.get();
-            if (usuario.getSenha().equals(senha))
-                return new LoginResponse("Senha correta!", usuario);
-            else
-                return new LoginResponse("Senha incorreta!", null);
-        }
-        else
-            return  new LoginResponse("Usuário não encontrado!", null);
-    }
 }

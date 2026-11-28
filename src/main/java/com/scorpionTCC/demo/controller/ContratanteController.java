@@ -53,12 +53,4 @@ public class ContratanteController{
             return ResponseEntity.ok(contratante);
     }
 
-    @PostMapping("/entrar")
-    public ResponseEntity<LoginResponse> entrarNaConta(@RequestBody Map<String, Object> campos)
-    {
-        LoginResponse loginResponse = contratanteService.logIn(campos);
-
-        return ResponseEntity.ok(loginResponse);
-    }
-
 }
