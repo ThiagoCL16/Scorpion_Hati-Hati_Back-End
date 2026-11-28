@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 @Setter
 @Entity
 @Table(name = "vaga")
-public class Vaga {
+public class VagaPublica {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_vaga")
@@ -20,7 +20,7 @@ public class Vaga {
     @Column(name = "tipo_vaga")
     private Boolean tipoVaga;
 
-    @Column(name = "descrição_serviço_vaga")
+    @Column(name = "descricao_servico_vaga")
     private String descricaoServicoVaga;
 
     @Column(name = "data_hora_vaga")
