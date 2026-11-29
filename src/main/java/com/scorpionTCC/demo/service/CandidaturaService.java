@@ -120,6 +120,7 @@ public class CandidaturaService {
             );
         }
 
+
         if (agendamentoRepository.existsByIdVaga_Id(vaga.getId())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -127,7 +128,9 @@ public class CandidaturaService {
             );
         }
 
+        // Cria o agendamento após a aprovação
         Agendamento agendamento = new Agendamento();
+
         agendamento.setIdVaga(vaga);
         agendamento.setIdContratante(vaga.getIdContratante());
         agendamento.setIdPrestadorDeServico(candidatura.getPrestador());
@@ -138,9 +141,56 @@ public class CandidaturaService {
         agendamentoRepository.save(agendamento);
 
         candidatura.setStatus(StatusCandidatura.ACEITA);
+
+        return candidaturaRepository.save(candidatura);
+    }
+
+    // Contratante recusa uma candidatura
+    @Transactional
+    public Candidatura recusarCandidatura(
+            Long idCandidatura,
+            Long idContratante
+    ) {
+        Candidatura candidatura = candidaturaRepository
+                .findById(idCandidatura)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Candidatura não encontrada"
+                ));
+
+        // Apenas candidaturas pendentes podem ser recusadas
+        if (candidatura.getStatus() != StatusCandidatura.PENDENTE) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Esta candidatura não está pendente"
+            );
+        }
+
+        // Verifica se o contratante é responsável pela vaga
+        VagaPublica vaga = candidatura.getVaga();
+
+        if (vaga.getIdContratante() == null
+                || !vaga.getIdContratante().getId().equals(idContratante)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Este contratante não é responsável pela vaga"
+            );
+        }
+
+        // A recusa não cria um agendamento
+        candidatura.setStatus(StatusCandidatura.RECUSADA);
+
         return candidaturaRepository.save(candidatura);
     }
 
 
+    // Lista candidaturas recebidas pelo contratante
+    @Transactional(readOnly = true)
+    public List<Candidatura> listarPorContratante(
+            Long idContratante
+    ) {
+        return candidaturaRepository
+                .findByVaga_IdContratante_Id(idContratante);
+    }
 
 }

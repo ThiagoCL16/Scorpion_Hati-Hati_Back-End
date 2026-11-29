@@ -70,4 +70,18 @@ public class CandidaturaController {
         );
     }
 
+
+    // Contratante consulta todas as candidaturas recebidas
+    @GetMapping("/contratante/{idContratante}")
+    public ResponseEntity<List<Candidatura>> listarPorContratante(
+            @PathVariable Long idContratante
+    ) {
+        return ResponseEntity.ok(
+                candidaturaService.listarPorContratante(
+                        idContratante
+                )
+        );
+    }
+
+
 }

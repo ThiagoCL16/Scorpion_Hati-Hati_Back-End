@@ -27,4 +27,9 @@ public interface CandidaturaRepository
             Long idVaga,
             Long idPrestador
     );
+
+    // Consultar candidaturas recebidas pelo contratante
+    List<Candidatura> findByVaga_IdContratante_Id(
+            Long idContratante
+    );
 }
