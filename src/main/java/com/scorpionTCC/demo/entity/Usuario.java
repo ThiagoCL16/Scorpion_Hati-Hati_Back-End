@@ -1,16 +1,16 @@
+
 package com.scorpionTCC.demo.entity;
 
-
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.annotations.DiscriminatorFormula;
 
 @Getter
 @Setter
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
-@Table(name="usuario")
+@Table(name = "usuario")
 public abstract class Usuario {
 
     @Id
@@ -36,6 +36,8 @@ public abstract class Usuario {
     @Column(name = "tipo_usuario")
     private Boolean tipo;
 
+    // Aceita a senha no cadastro, mas não a retorna no JSON
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     @Column(name = "senha")
     private String senha;
 }
