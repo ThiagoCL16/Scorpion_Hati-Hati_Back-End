@@ -31,6 +31,13 @@ public class VagaService {
             return null;
     }
 
+    public List<VagaPublica> GetVagasByIdContratante(Long idContratante)
+    {
+        List<VagaPublica> vagas = vagaRepository.findByIdDoContratante(idContratante);
+
+        return vagas;
+    }
+
     public VagaPublica save(VagaPublica vaga, Long idContratante)
     {
         Optional<Contratante> c =  contratanteService.findById(idContratante);

@@ -36,6 +36,12 @@ public class VagaController {
             return ResponseEntity.ok(vaga);
     }
 
+    @GetMapping("/contratante/{idContratante}")
+    public ResponseEntity<List<VagaPublica>> buscarVagasPorDono(@PathVariable Long idContratante)
+    {
+        return ResponseEntity.ok(vagaService.GetVagasByIdContratante(idContratante));
+    }
+
     @PostMapping("/criar")
     public ResponseEntity<VagaPublica> criarVaga(@RequestBody VagaPublica vaga)
     {

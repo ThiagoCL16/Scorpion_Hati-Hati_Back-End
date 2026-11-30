@@ -1,5 +1,6 @@
-USE master;
-GO
+use master
+drop database hati_hati
+
 CREATE DATABASE hati_hati;
 GO
 
@@ -11,7 +12,7 @@ CREATE TABLE usuario
  id_usuario BIGINT PRIMARY KEY IDENTITY,  
  cidade VARCHAR(58),  
  senha VARCHAR(30),
- avaliacoes FLOAT,
+ avaliacoes FLOAT,  
  nome_usuario VARCHAR(70),  
  estado VARCHAR(28),
  cep VARCHAR (8), 
@@ -62,10 +63,10 @@ CREATE TABLE agendamento
  id_solicitacao BIGINT,
  id_vaga BIGINT,
 
- FOREIGN KEY(id_solicitacao) REFERENCES solicitacao (id_solicitacao),
- FOREIGN KEY(id_prestador) REFERENCES prestador_de_servico (id_prestador),
- FOREIGN KEY(id_contratante) REFERENCES contratante (id_contratante)
-);/*OK*/
+ FOREIGN KEY(id_solicitacao) REFERENCES solicitacao (id_solicitacao), 
+ FOREIGN KEY(id_prestador) REFERENCES prestador_de_servico (id_prestador), 
+ FOREIGN KEY(id_contratante) REFERENCES contratante (id_contratante) 
+);/*OK*/ 
 
 
 CREATE TABLE servico 
@@ -98,7 +99,7 @@ CREATE TABLE vaga
  tipo_vaga BIT,  
  id_vaga BIGINT PRIMARY KEY IDENTITY,  
  descricao_servico_vaga VARCHAR(1000),
- data_hora_vaga DATETIME,  
+ data_hora_vaga DATETIME,
  prestador_requerido VARCHAR (50),
  id_contratante BIGINT,
  duracao VARCHAR(20),
@@ -111,6 +112,14 @@ CREATE TABLE vaga
  FOREIGN KEY(id_contratante) REFERENCES contratante (id_contratante)
 
 ); /*OK*/
+); /*OK*/
+
+
+ALTER TABLE agendamento
+    ADD CONSTRAINT fk_agendamento_vaga
+        FOREIGN KEY (id_vaga)
+            REFERENCES vaga(id_vaga);
+
 
 CREATE TABLE beneficios
 ( 
