@@ -5,6 +5,7 @@ import com.scorpionTCC.demo.entity.Agendamento;
 import com.scorpionTCC.demo.repository.AgendamentoRepository;
 
 import org.springframework.web.bind.annotation.*;
+import com.scorpionTCC.demo.service.AgendamentoService;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -17,12 +18,17 @@ import java.util.List;
 public class AgendamentoController {
 
     private final AgendamentoRepository agendamentoRepository;
+    private final AgendamentoService agendamentoService;
+
 
     public AgendamentoController(
-            AgendamentoRepository agendamentoRepository
+            AgendamentoRepository agendamentoRepository,
+            AgendamentoService agendamentoService
     ) {
         this.agendamentoRepository = agendamentoRepository;
+        this.agendamentoService = agendamentoService;
     }
+
 
     @GetMapping("/prestador/{idPrestador}")
     public List<AgendamentoResposta> listarPorPrestador(
@@ -41,17 +47,39 @@ public class AgendamentoController {
                 ? agendamento.getIdVaga().getId()
                 : null;
 
-        String descricao = agendamento.getIdVaga() != null
-                ? agendamento.getIdVaga().getDescricaoServicoVaga()
-                : null;
 
-        BigDecimal valor = agendamento.getIdVaga() != null
-                ? agendamento.getIdVaga().getValor()
-                : null;
+        String descricao;
+        BigDecimal valor;
+        String duracao;
 
-        String duracao = agendamento.getIdVaga() != null
-                ? agendamento.getIdVaga().getDuracao()
-                : null;
+        if (agendamento.getIdVaga() != null) {
+
+            // Agendamento de vaga pública
+            descricao = agendamento.getIdVaga()
+                    .getDescricaoServicoVaga();
+
+            valor = agendamento.getIdVaga().getValor();
+
+            duracao = agendamento.getIdVaga().getDuracao();
+
+        } else if (agendamento.getIdSolicitacao() != null) {
+
+            // Agendamento de vaga privada
+            descricao = agendamento.getIdSolicitacao()
+                    .getEspecificacaoSolicitacao();
+
+            valor = agendamento.getIdSolicitacao().getValor();
+
+            duracao = agendamento.getIdSolicitacao().getDuracao();
+
+        } else {
+
+            descricao = null;
+            valor = null;
+            duracao = null;
+        }
+
+
 
         return new AgendamentoResposta(
                 agendamento.getId(),
@@ -61,9 +89,14 @@ public class AgendamentoController {
                 idVaga,
                 descricao,
                 valor,
-                duracao
+                duracao,
+                agendamento.getIdPrestadorDeServico() != null
+                        ? agendamento.getIdPrestadorDeServico().getId()
+                        : null
         );
+
     }
+
 
     public record AgendamentoResposta(
             Long id,
@@ -73,6 +106,36 @@ public class AgendamentoController {
             Long idVaga,
             String descricao,
             BigDecimal valor,
-            String duracao
+            String duracao,
+            Long idPrestador
     ) {}
+
+
+
+    @PatchMapping("/{idAgendamento}/cancelar/prestador/{idPrestador}")
+    public AgendamentoResposta cancelar(
+            @PathVariable Long idAgendamento,
+            @PathVariable Long idPrestador
+    ) {
+        Agendamento agendamento = agendamentoService.cancelar(
+                idAgendamento,
+                idPrestador
+        );
+
+        return converter(agendamento);
+    }
+
+
+    @GetMapping("/contratante/{idContratante}")
+    public List<AgendamentoResposta> listarPorContratante(
+            @PathVariable Long idContratante
+    ) {
+        return agendamentoRepository
+                .findByIdContratante_Id(idContratante)
+                .stream()
+                .map(this::converter)
+                .toList();
+    }
+
+
 }
