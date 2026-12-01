@@ -1,4 +1,3 @@
-
 package com.scorpionTCC.demo.controller;
 
 import com.scorpionTCC.demo.dto.CriarChatRequest;
@@ -14,6 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/chats")
+@CrossOrigin(origins = "http://localhost:5173")
 public class ChatController {
 
     private final ChatService chatService;
