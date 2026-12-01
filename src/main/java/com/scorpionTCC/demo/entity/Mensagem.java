@@ -1,3 +1,4 @@
+
 package com.scorpionTCC.demo.entity;
 
 import jakarta.persistence.*;
@@ -11,6 +12,7 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "mensagem")
 public class Mensagem {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_mensagem")
@@ -19,15 +21,21 @@ public class Mensagem {
     @Column(name = "data_hora")
     private LocalDateTime dataHora;
 
-    @Column(name = "conteudo")
+    @Column(name = "conteudo", length = 1000)
     private String conteudo;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_usuario")
-    private Usuario idUsuario;
+    private Usuario usuario;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_chat")
-    private Chat IdChat;
+    private Chat chat;
 
+    @PrePersist
+    public void antesDeSalvar() {
+        if (dataHora == null) {
+            dataHora = LocalDateTime.now();
+        }
+    }
 }

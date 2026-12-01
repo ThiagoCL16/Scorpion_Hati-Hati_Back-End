@@ -97,8 +97,8 @@ CREATE TABLE vaga
 ( 
  tipo_vaga BIT,  
  id_vaga BIGINT PRIMARY KEY IDENTITY,  
- descricao_servico_vaga VARCHAR(1000),  
- data_hora_vaga DATETIME,  
+ descricao_servico_vaga VARCHAR(1000),
+ data_hora_vaga DATETIME,
  prestador_requerido VARCHAR (50),
  id_contratante BIGINT,
  duracao VARCHAR(20),
@@ -223,6 +223,33 @@ CREATE TABLE candidatura (
     CONSTRAINT fk_candidatura_vaga
         FOREIGN KEY (id_vaga)
         REFERENCES vaga(id_vaga),
+-- 1. Aumentar o tamanho do conteúdo das mensagens
+ALTER TABLE mensagem
+ALTER COLUMN conteudo NVARCHAR(1000) NULL;
+GO
+
+-- 2. Garantir data e hora nas novas mensagens
+UPDATE mensagem
+SET data_hora = GETDATE()
+WHERE data_hora IS NULL;
+GO
+
+ALTER TABLE mensagem
+    ADD CONSTRAINT DF_mensagem_data_hora
+        DEFAULT GETDATE() FOR data_hora;
+GO
+
+-- 3. Adicionar indicador de mensagem lida
+ALTER TABLE mensagem
+    ADD lida BIT NOT NULL
+    CONSTRAINT DF_mensagem_lida DEFAULT 0 WITH VALUES;
+GO
+
+-- 4. Garantir status padrão para novos chats
+ALTER TABLE chat
+    ADD CONSTRAINT DF_chat_status
+        DEFAULT 1 FOR status_chat;
+GO
 
     CONSTRAINT fk_candidatura_prestador
         FOREIGN KEY (id_prestador)
@@ -241,3 +268,22 @@ CREATE TABLE candidatura (
             )
         )
 );
+-- 5. Facilitar a busca das mensagens de cada conversa
+CREATE INDEX IX_mensagem_chat_data
+    ON mensagem (id_chat, data_hora, id_mensagem);
+GO
+
+-- 6. Verificar se existem conversas duplicadas
+SELECT
+    id_contratante,
+    id_prestador,
+    COUNT(*) AS quantidade
+FROM chat
+GROUP BY id_contratante, id_prestador
+HAVING COUNT(*) > 1;
+GO
+
+-- Execute somente se a consulta anterior não retornar duplicatas:
+CREATE UNIQUE INDEX UX_chat_participantes
+    ON chat (id_contratante, id_prestador);
+GO
